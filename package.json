@@ -1,0 +1,22 @@
+{
+  "name": "firma-aie-addin",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Complemento de Outlook que inserta la firma corporativa de AIE con datos de Entra ID",
+  "scripts": {
+    "build": "webpack --config webpack.config.cjs --mode production",
+    "start": "node server.mjs",
+    "certs": "npx --yes office-addin-dev-certs@3.0.1 install"
+  },
+  "dependencies": {
+    "@azure/msal-browser": "4.30.0"
+  },
+  "devDependencies": {
+    "@babel/core": "7.28.5",
+    "@babel/preset-env": "7.28.5",
+    "babel-loader": "10.0.0",
+    "copy-webpack-plugin": "13.0.1",
+    "webpack": "5.103.0",
+    "webpack-cli": "6.0.1"
+  }
+}
