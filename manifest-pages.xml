@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="MailApp">
+  <Id>FF57260A-4040-4755-A0A3-86C32009371C</Id>
+  <Version>0.1.0.0</Version>
+  <ProviderName>Sociedad de Artistas AIE</ProviderName>
+  <DefaultLocale>es-ES</DefaultLocale>
+  <DisplayName DefaultValue="Firma AIE (pruebas)"/>
+  <Description DefaultValue="Inserta la firma corporativa de AIE al redactar un mensaje."/>
+  <IconUrl DefaultValue="https://mcusercontent.com/12c7e0388ae61b4b18492a0df/images/481078a3-3579-b51e-b5a2-8055d7a60129.png"/>
+  <HighResolutionIconUrl DefaultValue="https://mcusercontent.com/12c7e0388ae61b4b18492a0df/images/481078a3-3579-b51e-b5a2-8055d7a60129.png"/>
+  <SupportUrl DefaultValue="https://www.aie.es"/>
+  <AppDomains>
+    <AppDomain>https://aie-gith.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="Mailbox" />
+    </Sets>
+  </Requirements>
+
+  <!-- Esquema antiguo. Lo sustituye VersionOverrides. -->
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://aie-gith.github.io/AIE-firma-addin/autorun.html"/>
+        <RequestedHeight>250</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadWriteItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read" />
+  </Rule>
+  <DisableEntityHighlighting>true</DisableEntityHighlighting>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Description resid="residAppDesc" />
+
+      <Requirements>
+        <bt:Sets DefaultMinVersion="1.10">
+          <bt:Set Name="Mailbox" />
+        </bt:Sets>
+      </Requirements>
+
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <!-- Runtime para la activacion por eventos. En Outlook clasico de Windows solo se carga el JS. -->
+          <Runtimes>
+            <Runtime resid="Autorun">
+              <Override type="javascript" resid="runtimeJs"/>
+            </Runtime>
+          </Runtimes>
+
+          <DesktopFormFactor>
+            <ExtensionPoint xsi:type="LaunchEvent">
+              <LaunchEvents>
+                <LaunchEvent Type="OnNewMessageCompose" FunctionName="onNewMessageComposeHandler" />
+                <LaunchEvent Type="OnMessageRecipientsChanged" FunctionName="onRecipientsChangedHandler" />
+              </LaunchEvents>
+              <SourceLocation resid="Autorun" />
+            </ExtensionPoint>
+          </DesktopFormFactor>
+        </Host>
+      </Hosts>
+
+      <Resources>
+        <bt:Urls>
+          <bt:Url id="Autorun" DefaultValue="https://aie-gith.github.io/AIE-firma-addin/autorun.html"></bt:Url>
+          <bt:Url id="runtimeJs" DefaultValue="https://aie-gith.github.io/AIE-firma-addin/autorun.js"></bt:Url>
+        </bt:Urls>
+        <bt:LongStrings>
+          <bt:String id="residAppDesc" DefaultValue="Inserta la firma corporativa de AIE al redactar un mensaje."></bt:String>
+        </bt:LongStrings>
+      </Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>
