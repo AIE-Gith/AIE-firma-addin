@@ -81,7 +81,7 @@ function escapeHtml(text) {
 function socialIcon(url, img, alt) {
   return (
     '<a href="' + url + '"><img src="' + img + '" width="20" border="0" ' +
-    'align="absmiddle" style="margin-left:3px" alt="' + alt + '"></a>'
+    'style="width:20px;margin-left:3px;vertical-align:middle;border:0" alt="' + alt + '"></a>'
   );
 }
 
@@ -93,49 +93,57 @@ function socialIcon(url, img, alt) {
 function buildSignature(kind, data) {
   var h = [];
   var sep = '<b style="color:#c00">|</b>';
+  // El editor de Outlook quita el atributo nowrap y align="absmiddle"; por eso
+  // todo va tambien en CSS (white-space:nowrap, vertical-align:middle).
+  // Sin tope de 360px: la tabla toma el ancho de su contenido y no se aplasta.
+  // La fuente va en cada celda: las tablas anidadas no siempre la heredan.
+  var nw = "white-space:nowrap;font-family:Calibri,sans-serif;font-size:9pt;color:#555;";
 
   h.push(
-    '<table width="360" cellspacing="0" cellpadding="0" border="0" ' +
-    'style="width:100%;max-width:360px;font:9pt Calibri,sans-serif;color:#555"><tr>'
+    '<table cellspacing="0" cellpadding="0" border="0" ' +
+    'style="border-collapse:collapse;font:9pt Calibri,sans-serif;color:#555"><tr>'
   );
 
-  // Columna izquierda: logo
+  // Columna izquierda: logo (ancho fijo)
   h.push(
-    '<td width="72" valign="top" style="border-right:1px solid #333;padding-right:6px">' +
-    '<img src="' + IMG_LOGO + '" width="66" border="0" alt="" style="display:block"></td>'
+    '<td width="72" valign="top" style="width:72px;min-width:72px;vertical-align:top;' +
+    'border-right:1px solid #333;padding-right:6px">' +
+    '<img src="' + IMG_LOGO + '" width="66" border="0" alt="" style="display:block;width:66px;border:0"></td>'
   );
 
   // Columna derecha: datos
-  h.push('<td valign="top" style="padding-left:12px">');
-  h.push('<table width="100%" cellspacing="0" cellpadding="0" border="0">');
+  h.push('<td valign="top" style="vertical-align:top;padding-left:12px">');
+  h.push('<table cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse">');
 
   h.push(
-    '<tr><td nowrap style="font-size:13pt;color:#333;padding-bottom:2px;line-height:1.2">' +
+    '<tr><td nowrap style="' + nw + 'font-size:13pt;color:#333;padding-bottom:2px;line-height:1.2">' +
     "<b>" + escapeHtml(data.name) + "</b></td></tr>"
   );
 
   if (data.department) {
     h.push(
-      '<tr><td nowrap style="font-size:10pt;padding-bottom:8px;line-height:1.2">' +
+      '<tr><td nowrap style="' + nw + 'font-size:10pt;padding-bottom:8px;line-height:1.2">' +
       escapeHtml(data.department) + "</td></tr>"
     );
   }
 
   // Telefono + correo (el telefono es opcional)
   var contact =
-    '<img src="' + IMG_PHONE + '" width="12" align="absmiddle" style="margin-right:5px" alt="">';
+    '<img src="' + IMG_PHONE + '" width="12" alt="" ' +
+    'style="width:12px;margin-right:5px;vertical-align:middle;border:0">';
   if (data.phone) {
     contact += escapeHtml(data.phone) + " " + sep + " ";
   }
   contact +=
     '<a href="mailto:' + escapeHtml(data.email) + '" style="color:#555"><u>' +
     escapeHtml(data.email) + "</u></a>";
-  h.push('<tr><td nowrap style="padding-bottom:5px;line-height:1.2">' + contact + "</td></tr>");
+  h.push('<tr><td nowrap style="' + nw + 'padding-bottom:5px;line-height:1.2">' + contact + "</td></tr>");
 
   // Direccion + web
   h.push(
-    '<tr><td nowrap style="padding-bottom:12px;line-height:1.2">' +
-    '<img src="' + IMG_PIN + '" width="10" align="absmiddle" style="margin-right:6px" alt="">' +
+    '<tr><td nowrap style="' + nw + 'padding-bottom:12px;line-height:1.2">' +
+    '<img src="' + IMG_PIN + '" width="10" alt="" ' +
+    'style="width:10px;margin-right:6px;vertical-align:middle;border:0">' +
     "C/ Torrelara, 8 " + sep + " 28016 Madrid " + sep +
     ' <a href="https://www.aie.es" style="color:#555"><u>aie.es</u></a></td></tr>'
   );
@@ -143,9 +151,9 @@ function buildSignature(kind, data) {
   // Nombre corporativo + redes
   h.push(
     '<tr><td><table cellspacing="0" cellpadding="0" border="0"><tr>' +
-    '<td nowrap valign="middle" style="font-size:10pt;color:#c00;padding-right:10px">' +
+    '<td nowrap valign="middle" style="' + nw + 'vertical-align:middle;font-size:10pt;color:#c00;padding-right:10px">' +
     "<b>Sociedad de Artistas AIE</b></td>" +
-    '<td nowrap valign="middle">' +
+    '<td nowrap valign="middle" style="' + nw + 'vertical-align:middle">' +
     socialIcon("https://www.instagram.com/aieartistas", IMG_INSTAGRAM, "Instagram") +
     socialIcon("https://www.linkedin.com/company/aieartistas", IMG_LINKEDIN, "LinkedIn") +
     socialIcon("https://x.com/aieartistas", IMG_X, "X") +
@@ -157,9 +165,11 @@ function buildSignature(kind, data) {
 
   if (kind === "externa") {
     h.push(
-      '<br><p style="width:100%;max-width:360px;font-size:8pt;line-height:10pt;' +
-      'font-family:Verdana;color:#555;margin:0">' +
-      LOPD_ES + "<br><br>" + LOPD_EN + "</p>"
+      // Texto LOPD en una tabla de ancho fijo: el editor respeta width en tablas.
+      '<br><table width="400" cellspacing="0" cellpadding="0" border="0" ' +
+      'style="width:400px;border-collapse:collapse"><tr><td style="font-size:8pt;' +
+      'line-height:10pt;font-family:Verdana,sans-serif;color:#555">' +
+      LOPD_ES + "<br><br>" + LOPD_EN + "</td></tr></table>"
     );
   }
 
