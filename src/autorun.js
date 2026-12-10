@@ -25,10 +25,6 @@ Office.onReady();
 // de la Regla 2 de Exchange.
 var INTERNAL_DOMAINS = ["aie.es", "redaie.local"];
 
-// Remitentes que NO llevan firma (decision del usuario, 10/12/2026: GenAIE sin
-// firma). Protege aunque el complemento se asigne a toda la organizacion.
-var NO_SIGNATURE_SENDER_DOMAINS = ["genaie.es"];
-
 // Clave con la que se recuerda en la sesion cual de las dos firmas se puso.
 var SESSION_KEY = "aieFirmaKind";
 
@@ -292,22 +288,8 @@ function errorText(result) {
  * force=true: la pone siempre (mensaje nuevo).
  * force=false: solo si cambia entre interna y externa (cambio de destinatarios).
  */
-function senderWithoutSignature() {
-  var sender = domainOf(Office.context.mailbox.userProfile.emailAddress);
-  for (var i = 0; i < NO_SIGNATURE_SENDER_DOMAINS.length; i++) {
-    if (sender === NO_SIGNATURE_SENDER_DOMAINS[i]) {
-      return true;
-    }
-  }
-  return false;
-}
-
 function applySignature(event, force) {
   try {
-    if (senderWithoutSignature()) {
-      event.completed();
-      return;
-    }
     var item = Office.context.mailbox.item;
     getAllRecipients(item, function (addresses) {
       var kind = chooseKind(addresses);
