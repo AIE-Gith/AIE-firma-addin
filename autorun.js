@@ -9,6 +9,11 @@
  * flechas ni plantillas de texto ni Promise).
  */
 
+// Inicializa Office.js en Outlook web, Mac y nuevo Outlook. Todos los ejemplos
+// oficiales de Microsoft lo hacen; sin esto los eventos pueden no llegar.
+// En Outlook clasico de Windows no se ejecuta y no molesta.
+Office.onReady();
+
 /* ------------------------------------------------------------------ */
 /* 1. CONFIGURACION                                                    */
 /* ------------------------------------------------------------------ */
@@ -166,8 +171,13 @@ function buildSignature(kind, data) {
 /* ------------------------------------------------------------------ */
 
 function domainOf(address) {
-  var at = String(address || "").lastIndexOf("@");
-  return at < 0 ? "" : address.substring(at + 1).toLowerCase();
+  // Sin operador ternario: rompe la carga en Outlook clasico de Windows < 2403.
+  var text = String(address || "");
+  var at = text.lastIndexOf("@");
+  if (at < 0) {
+    return "";
+  }
+  return text.substring(at + 1).toLowerCase();
 }
 
 function isInternal(address) {
@@ -228,7 +238,11 @@ function getUserData() {
 function getSessionKind(item, callback) {
   try {
     item.sessionData.getAsync(SESSION_KEY, function (result) {
-      callback(result.status === Office.AsyncResultStatus.Succeeded ? result.value : null);
+      if (result.status === Office.AsyncResultStatus.Succeeded) {
+        callback(result.value);
+      } else {
+        callback(null);
+      }
     });
   } catch (e) {
     callback(null);
@@ -243,6 +257,35 @@ function setSessionKind(item, kind, callback) {
   } catch (e) {
     callback();
   }
+}
+
+/**
+ * Muestra un aviso de error encima del mensaje y termina el evento.
+ * Sirve para diagnosticar sin herramientas de desarrollo. Maximo 150 caracteres.
+ */
+function failWithNotice(event, text) {
+  var message = String("Firma AIE: " + text).substring(0, 150);
+  try {
+    Office.context.mailbox.item.notificationMessages.replaceAsync(
+      "aieFirmaError",
+      {
+        type: Office.MailboxEnums.ItemNotificationMessageType.ErrorMessage,
+        message: message
+      },
+      function () {
+        event.completed();
+      }
+    );
+  } catch (e) {
+    event.completed();
+  }
+}
+
+function errorText(result) {
+  if (result && result.error) {
+    return result.error.code + " " + result.error.message;
+  }
+  return "error desconocido";
 }
 
 /**
@@ -270,14 +313,14 @@ function applySignature(event, force) {
                 event.completed();
               });
             } else {
-              event.completed();
+              failWithNotice(event, "no se pudo poner la firma (" + errorText(result) + ")");
             }
           }
         );
       });
     });
   } catch (e) {
-    event.completed();
+    failWithNotice(event, "fallo interno (" + (e && e.message) + ")");
   }
 }
 
