@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Manifiesto que se sube al centro de administracion o se carga a mano en Outlook.
-  Basado en el ejemplo oficial de Microsoft "outlook-set-signature" (que funciona
-  en el Outlook web de AIE). Solo cambian: Id, nombres, URLs, iconos y eventos.
+  Basado en los ejemplos oficiales de Microsoft "outlook-set-signature" y
+  "outlook-tag-external". Solo activacion por eventos, sin botones.
 -->
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
   xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="MailApp">
   <Id>FF57260A-4040-4755-A0A3-86C32009371C</Id>
-  <Version>0.2.0.0</Version>
+  <Version>0.2.1.0</Version>
   <ProviderName>Sociedad de Artistas AIE</ProviderName>
   <DefaultLocale>es-ES</DefaultLocale>
   <DisplayName DefaultValue="Firma AIE (pruebas)"/>
@@ -67,30 +67,7 @@
           </Runtimes>
 
           <DesktopFormFactor>
-            <!-- Boton en la redaccion, como en el ejemplo de Microsoft. Abre un panel vacio. -->
-            <ExtensionPoint xsi:type="MessageComposeCommandSurface">
-              <OfficeTab id="TabDefault">
-                <Group id="aieFirmaGroup">
-                  <Label resid="residGroupLabel"/>
-                  <Control xsi:type="Button" id="aieFirmaBtn">
-                    <Label resid="residBtnLabel"/>
-                    <Supertip>
-                      <Title resid="residBtnLabel" />
-                      <Description resid="residBtnTip" />
-                    </Supertip>
-                    <Icon>
-                      <bt:Image size="16" resid="Icon16" />
-                      <bt:Image size="32" resid="Icon32" />
-                      <bt:Image size="80" resid="Icon80" />
-                    </Icon>
-                    <Action xsi:type="ShowTaskpane">
-                      <SourceLocation resid="Autorun"/>
-                    </Action>
-                  </Control>
-                </Group>
-              </OfficeTab>
-            </ExtensionPoint>
-
+            <!-- Sin boton: la firma se pone sola. Lo que hacia falta era Office.onReady() en autorun.js. -->
             <ExtensionPoint xsi:type="LaunchEvent">
               <LaunchEvents>
                 <LaunchEvent Type="OnNewMessageCompose" FunctionName="onNewMessageComposeHandler" />
@@ -103,22 +80,12 @@
       </Hosts>
 
       <Resources>
-        <bt:Images>
-          <bt:Image id="Icon16" DefaultValue="https://mcusercontent.com/12c7e0388ae61b4b18492a0df/images/481078a3-3579-b51e-b5a2-8055d7a60129.png"></bt:Image>
-          <bt:Image id="Icon32" DefaultValue="https://mcusercontent.com/12c7e0388ae61b4b18492a0df/images/481078a3-3579-b51e-b5a2-8055d7a60129.png"></bt:Image>
-          <bt:Image id="Icon80" DefaultValue="https://mcusercontent.com/12c7e0388ae61b4b18492a0df/images/481078a3-3579-b51e-b5a2-8055d7a60129.png"></bt:Image>
-        </bt:Images>
         <bt:Urls>
           <bt:Url id="Autorun" DefaultValue="https://aie-gith.github.io/AIE-firma-addin/autorun.html"></bt:Url>
           <bt:Url id="runtimeJs" DefaultValue="https://aie-gith.github.io/AIE-firma-addin/autorun.js"></bt:Url>
         </bt:Urls>
-        <bt:ShortStrings>
-          <bt:String id="residGroupLabel" DefaultValue="Firma AIE"></bt:String>
-          <bt:String id="residBtnLabel" DefaultValue="Firma AIE"></bt:String>
-        </bt:ShortStrings>
         <bt:LongStrings>
           <bt:String id="residAppDesc" DefaultValue="Inserta la firma corporativa de AIE al redactar un mensaje."></bt:String>
-          <bt:String id="residBtnTip" DefaultValue="Complemento de firma corporativa de AIE (pruebas)."></bt:String>
         </bt:LongStrings>
       </Resources>
     </VersionOverrides>
