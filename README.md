@@ -2,7 +2,7 @@
 
 Complemento de Outlook que inserta la firma corporativa de la Sociedad de Artistas AIE al redactar un mensaje, respuesta o reenvío. La firma queda bajo el texto nuevo y cambia entre **interna** (sin LOPD) y **externa** (con LOPD) según los destinatarios. El nombre y el correo salen de Outlook; el **departamento y el teléfono, de Entra ID** (Microsoft Graph).
 
-**Estado (10/12/2026): en prueba**, asignado a un único usuario. Funciona en Outlook web con datos reales de Entra ID. En curso: pruebas en el resto de clientes (Windows, Mac, móvil). El resto de usuarios sigue con las reglas de transporte de Exchange.
+**Estado (14/12/2026): montado en definitivo** como aplicación integrada "Firma AIE" (manifiesto `1.2.0.0`), asignada a un grupo de Entra. Funciona en Outlook web, ordenador y móvil, con datos reales de Entra ID y cambio interna/externa. Se está migrando a las personas desde las reglas de transporte de Exchange: quien sigue con el atributo `FirmaAIE` conserva la firma antigua; para pasarlo al complemento se vacía su `extensionAttribute1`.
 
 ## Cómo funciona
 
@@ -35,7 +35,7 @@ No hace falta volver a subir el manifiesto salvo que cambie.
 
 ## Cómo desplegarlo
 
-Centro de administración de Microsoft 365 > Configuración > Aplicaciones integradas > "Firma AIE (pruebas)" > **Actualizar complemento** con `manifest-pages.xml`. La versión (`<Version>`) debe ser mayor que la ya subida. La propagación tarda hasta 24 h.
+Centro de administración de Microsoft 365 > Configuración > Aplicaciones integradas > "Firma AIE" > **Actualizar complemento** con `manifest-pages.xml`. La versión (`<Version>`) debe ser mayor que la ya subida. La propagación tarda hasta 24 h. Para montarlo de cero: Cargar aplicaciones personalizadas > Complemento de Office > manifiesto XML, y asignarlo al grupo de Entra con las personas. Si hay una copia cargada a mano en un buzón (mismo Id), quitarla antes con `Remove-App`.
 
 ## Clientes compatibles
 
@@ -43,6 +43,6 @@ Outlook web, nuevo Outlook para Windows, Outlook clásico de Windows 2110 o supe
 
 ## Cómo quitarlo
 
-Aplicaciones integradas > "Firma AIE (pruebas)" > Quitar la aplicación.
+Aplicaciones integradas > "Firma AIE" > Quitar la aplicación. Para devolver a alguien a las reglas: `Set-ADUser -Replace @{extensionAttribute1="FirmaAIE"}` y sincronizar.
 
 La documentación completa (decisiones, estado y pasos pendientes) está en la carpeta de Obsidian "Proyecto Firma Digital", nota "Complemento de Outlook - Firma en cliente".
