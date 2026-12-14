@@ -9,10 +9,10 @@
   xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
   xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="MailApp">
   <Id>FF57260A-4040-4755-A0A3-86C32009371C</Id>
-  <Version>1.1.0.0</Version>
+  <Version>1.2.0.0</Version>
   <ProviderName>Sociedad de Artistas AIE</ProviderName>
   <DefaultLocale>es-ES</DefaultLocale>
-  <DisplayName DefaultValue="Firma AIE (pruebas)"/>
+  <DisplayName DefaultValue="Firma AIE"/>
   <Description DefaultValue="Inserta la firma corporativa de AIE al redactar un mensaje."/>
   <IconUrl DefaultValue="https://mcusercontent.com/12c7e0388ae61b4b18492a0df/images/481078a3-3579-b51e-b5a2-8055d7a60129.png"/>
   <HighResolutionIconUrl DefaultValue="https://mcusercontent.com/12c7e0388ae61b4b18492a0df/images/481078a3-3579-b51e-b5a2-8055d7a60129.png"/>
